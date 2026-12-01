@@ -963,19 +963,20 @@ export default function AdminPayments({ tenants = [], invoices: propInvoices = [
   });
 
   const completedThisMonth = completedList.filter(i => {
-    if (i.paid_date) {
-      const pd = new Date(i.paid_date);
-      if (!isNaN(pd)) return pd.getMonth() === now.getMonth() && pd.getFullYear() === now.getFullYear();
-    }
-    const parts = (i.due_date || "").split("T")[0].split("-");
-    if (parts.length !== 3) return false;
-    const due = new Date(Number(parts[0]), Number(parts[1]) - 1, 1);
-    return due.getMonth() === now.getMonth() && due.getFullYear() === now.getFullYear();
+    if (!i.paid_date) return false;
+    const pd = new Date(i.paid_date);
+    if (isNaN(pd)) return false;
+    return pd.getMonth() === now.getMonth() && pd.getFullYear() === now.getFullYear();
   });
 
   const upcomingTotal   = upcomingNextMonth.reduce((s, i) => s + Number(i.rent || 0), 0);
   const overdueTotal    = overdueList.reduce((s, i) => s + calcLiveTotal(i, tenants.find(t => t.id === i.tenant_id)), 0);
-  const paidCustomThisMonth = paidCustomInvoices;
+  const paidCustomThisMonth = paidCustomInvoices.filter(i => {
+    if (!i.paid_date) return false;
+    const pd = new Date(i.paid_date);
+    if (isNaN(pd)) return false;
+    return pd.getMonth() === now.getMonth() && pd.getFullYear() === now.getFullYear();
+  });
   const completedTotal = completedThisMonth.reduce((s, i) => s + Number(i.total || i.rent || 0), 0)
     + paidCustomThisMonth.reduce((s, i) => s + Number(i.amount || 0), 0)
     + paidClientInvoices.filter(i => {
