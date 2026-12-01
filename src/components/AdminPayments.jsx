@@ -1001,7 +1001,7 @@ export default function AdminPayments({ tenants = [], invoices: propInvoices = [
   // Group custom invoices by tenant_id for quick lookup
   const [allCustomInvoices, setAllCustomInvoices] = useState([]);
   useEffect(() => {
-    supabase.from("custom_invoices").select("*").eq("paid", false)
+    supabase.from("custom_invoices").select("*")
       .then(({ data }) => { if (data) setAllCustomInvoices(data); });
   }, []);
   const customInvoicesByTenant = allCustomInvoices.reduce((acc, inv) => {
