@@ -32,6 +32,7 @@ export default function HomePage({ onLoginClick, onApply }) {
           </div>
           <img
             src={gallery.images[gallery.index]}
+            loading="eager" decoding="sync"
             style={{ maxWidth: "90vw", maxHeight: "80vh", objectFit: "contain", borderRadius: 8 }}
             onClick={e => e.stopPropagation()}
           />
@@ -198,7 +199,8 @@ export default function HomePage({ onLoginClick, onApply }) {
                     <div style={{ position: "relative", height: 200, background: "#2d5a3d", overflow: "hidden" }}>
                       {imgs.length > 0
                         ? <img src={imgs[idx]} onClick={() => setGallery({ images: imgs, index: idx })}
-                            style={{ width: "100%", height: "100%", objectFit: "cover", cursor: "pointer" }} />
+                            loading="eager" decoding="sync"
+                            style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center", cursor: "pointer", imageRendering: "auto" }} />
                         : <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: "rgba(255,255,255,0.3)", fontSize: 13 }}>No photo</div>
                       }
                       <span style={{ position: "absolute", top: 12, left: 12, background: "#22c55e", color: "#fff", fontSize: 11, fontWeight: 700, padding: "4px 10px", borderRadius: 20 }}>Available</span>
@@ -389,3 +391,4 @@ export default function HomePage({ onLoginClick, onApply }) {
     </div>
   );
 }
+
