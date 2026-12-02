@@ -105,11 +105,15 @@ function AutopaySection({ tenant, payMethod = "ach" }) {
     setAutopayError(null);
     try {
       if (payMethod === "card") {
-        // Card autopay — card gets saved when tenant pays by card with setup_future_usage.
-        // Just save the preference; run-autopay will use the saved card.
+        // Card autopay — save preference AND the selected card's Stripe PM ID
+        // so the nightly run-autopay edge function has a card to charge.
+        const selectedCard = savedCards.find(c => c.id === selectedCardId);
         await supabase.from("tenants").update({
           autopay_enabled: true,
           autopay_method: "card",
+          stripe_payment_method_id: selectedCardId || null,
+          card_last4: selectedCard?.last4 || null,
+          card_brand: selectedCard?.brand || null,
         }).eq("id", tenant.id);
 
         setAutopayEnabled(true);
