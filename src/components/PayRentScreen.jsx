@@ -465,7 +465,7 @@ export default function PayRentScreen({ tenant, invoices = [], onPaymentSuccess,
 
   // All payable charges combined (regular invoices + custom charges)
   const calcCustomLateFeeFor = (inv) => {
-    if (!inv.late_fee_enabled) return 0;
+    if (inv.late_fee_enabled !== true) return 0;
     const startDay = inv.late_fee_start_day;
     const initialFee = Number(inv.initial_late_fee || 0);
     const dailyFee = Number(inv.daily_late_fee || 0);
@@ -791,7 +791,7 @@ export default function PayRentScreen({ tenant, invoices = [], onPaymentSuccess,
         <div style={{ marginBottom: 16 }}>
           {processingCustomInvoices.map(inv => {
             const calcFee = () => {
-              if (!inv.late_fee_enabled) return 0;
+              if (inv.late_fee_enabled !== true) return 0;
               const startDay = inv.late_fee_start_day;
               const initialFee = Number(inv.initial_late_fee || 0);
               const dailyFee = Number(inv.daily_late_fee || 0);
