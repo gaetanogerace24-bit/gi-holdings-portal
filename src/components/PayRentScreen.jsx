@@ -1145,13 +1145,11 @@ export default function PayRentScreen({ tenant, invoices = [], onPaymentSuccess,
                       </button>
                     </div>
                   )}
-                  {(!tenant?.autopay_enabled || tenant?.autopay_method === "card") && (
-                    <AutopaySection
-                      tenant={tenant}
-                      payMethod="card"
-                      selectedCardId={selectedCardId}
-                    />
-                  )}
+                  <AutopaySection
+                    tenant={tenant}
+                    payMethod="card"
+                    selectedCardId={selectedCardId}
+                  />
                 </>
               )}
 
@@ -1160,7 +1158,7 @@ export default function PayRentScreen({ tenant, invoices = [], onPaymentSuccess,
               </button>
             </>
           )}
-          {payMethod === "ach" && (payableInvoices.length > 0 || payableCustomInvoicesWithFee.length > 0) && (!tenant?.autopay_enabled || tenant?.autopay_method === "ach") && (
+          {payMethod === "ach" && (payableInvoices.length > 0 || payableCustomInvoicesWithFee.length > 0) && (
             <AutopaySection
               tenant={tenant}
               payMethod="ach"
