@@ -83,13 +83,8 @@ function AutopaySection({ tenant, payMethod = "ach" }) {
       }).catch(() => {});
   }, [tenant?.id]);
 
-  // Reset state when payMethod changes (e.g. switching between ACH and card)
+  // Reset step/error when payMethod tab changes, but keep autopay method from DB
   useEffect(() => {
-    const freshACH = payMethod === "ach" && tenant?.autopay_method === "card" && tenant?.autopay_enabled;
-    setAutopayEnabled(freshACH ? false : (tenant?.autopay_enabled || false));
-    setSelectedAutopayMethod(freshACH ? "ach" : (tenant?.autopay_method || payMethod));
-    setSavedCardLast4(freshACH ? null : (tenant?.card_last4 || null));
-    setSavedCardBrand(freshACH ? null : (tenant?.card_brand || null));
     setAutopayStep("idle");
     setAutopayError(null);
   }, [payMethod]);
@@ -109,7 +104,7 @@ function AutopaySection({ tenant, payMethod = "ach" }) {
     setAutopayStep("connecting");
     setAutopayError(null);
     try {
-      if (payMethod === "card" || selectedAutopayMethod === "card") {
+      if (selectedAutopayMethod === "card") {
         // Card autopay — card gets saved when tenant pays by card with setup_future_usage.
         // Just save the preference; run-autopay will use the saved card.
         await supabase.from("tenants").update({
