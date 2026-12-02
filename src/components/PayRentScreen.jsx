@@ -90,10 +90,10 @@ function AutopaySection({ tenant, payMethod = "ach" }) {
   }, [payMethod]);
 
   // selectedAutopayMethod reflects what's SAVED in DB, not what's hovered in payment selector
-  // Only update if tenant.autopay_method changes (e.g. after save)
+  // Sync selectedAutopayMethod when DB value changes (including when cleared after disable)
   useEffect(() => {
-    if (tenant?.autopay_method) setSelectedAutopayMethod(tenant.autopay_method);
-  }, [tenant?.autopay_method]);
+    setSelectedAutopayMethod(tenant?.autopay_method || payMethod || "ach");
+  }, [tenant?.autopay_method, payMethod]);
 
   // Read saved card details from tenant object
   useEffect(() => {
