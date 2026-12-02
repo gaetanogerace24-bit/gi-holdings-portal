@@ -86,7 +86,7 @@ export default function Dashboard({ tenant, invoices = [], customInvoices = [], 
 
   const autoFee = day < 5 ? 0 : 35 + Math.max(0, (day - 4) - 1) * 10;
   const fallbackTotal = tenant?.paid ? 0 : (rent + (tenant?.section8 ? 0 : autoFee));
-  const finalTotal = (invoices.length > 0 ? displayTotal : fallbackTotal) + customTotal;
+  const finalTotal = (invoices.length > 0 ? displayTotal : (customInvoices.length > 0 ? 0 : fallbackTotal)) + customTotal;
 
   const overdueCount = visibleInvoices.filter(i => i.isOverdue).length;
 
