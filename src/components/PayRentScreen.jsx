@@ -61,8 +61,8 @@ function AutopaySection({ tenant, payMethod = "ach" }) {
   const [autopayError, setAutopayError] = useState(null);
   const [savedCardLast4, setSavedCardLast4] = useState(tenant?.card_last4 || null);
   const [savedCardBrand, setSavedCardBrand] = useState(tenant?.card_brand || null);
-  // Always use saved autopay_method from DB as initial state, not the current payment tab
-  const [selectedAutopayMethod, setSelectedAutopayMethod] = useState(tenant?.autopay_method || "ach");
+  // Use saved autopay_method from DB if set, otherwise fall back to current payment tab
+  const [selectedAutopayMethod, setSelectedAutopayMethod] = useState(tenant?.autopay_method || payMethod || "ach");
   // Pre-populate with known card so it shows instantly, then load full list in background
   const initialCard = tenant?.stripe_payment_method_id && tenant?.card_last4
     ? [{ id: tenant.stripe_payment_method_id, last4: tenant.card_last4, brand: tenant.card_brand || "Card" }]
@@ -1250,6 +1250,7 @@ function ErrBox({ msg }) { return <div style={{ background: "#fef2f2", border: "
 const payBtnStyle = { width: "100%", background: "#4caf7d", color: "#fff", border: "none", borderRadius: 13, padding: "15px", fontFamily: "'DM Sans', sans-serif", fontSize: 16, fontWeight: 800, cursor: "pointer", marginBottom: 10, marginTop: 4 };
 const cardPayBtnStyle = { width: "100%", background: "#2563eb", color: "#fff", border: "none", borderRadius: 13, padding: "15px", fontFamily: "'DM Sans', sans-serif", fontSize: 16, fontWeight: 800, cursor: "pointer", marginBottom: 10, marginTop: 4 };
 const backBtnStyle = { width: "100%", background: "none", border: "none", color: "#9ca3af", fontFamily: "'DM Sans', sans-serif", fontSize: 13, cursor: "pointer", padding: "8px" };
+
 
 
 
