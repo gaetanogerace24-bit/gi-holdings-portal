@@ -68,7 +68,7 @@ export default function Dashboard({ tenant, invoices = [], customInvoices = [], 
   const displayTotal = visibleInvoices.reduce((sum, inv) => sum + inv.liveTotal, 0);
   const displayLateFees = visibleInvoices.reduce((sum, inv) => sum + inv.liveFee, 0);
   const calcCustomFee = (inv) => {
-    if (!inv.late_fee_enabled) return 0;
+    if (inv.late_fee_enabled !== true) return 0;
     const startDay = inv.late_fee_start_day;
     const initialFee = Number(inv.initial_late_fee || 0);
     const dailyFee = Number(inv.daily_late_fee || 0);
