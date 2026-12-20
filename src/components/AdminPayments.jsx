@@ -1158,6 +1158,7 @@ export default function AdminPayments({ tenants = [], invoices: propInvoices = [
 
   // Helper to get tenant invoice status label
   const getTenantInvStatusLabel = (inv) => {
+    if (inv.payment_status === "refunded") return <span style={{ color: "#2563eb", fontWeight: 600 }}>Refunded {refundDateStr(inv)}</span>;
     if (inv.paid) return <span style={{ color: "#16a34a" }}>✓ Paid</span>;
     if (inv.payment_status === "processing") return <span style={{ color: "#2563eb", fontWeight: 600 }}>↻ Processing</span>;
     return <span style={{ color: "#dc2626", fontWeight: 600 }}>⏱ Unpaid</span>;
@@ -1345,7 +1346,7 @@ export default function AdminPayments({ tenants = [], invoices: propInvoices = [
           <div style={{ border: "1px solid #f3f4f6", borderRadius: 12, margin: "12px 20px", overflow: "hidden" }}>
             {sentInvoices.length === 0 && <div style={{ padding: 32, textAlign: "center", color: "#000" }}>No invoices sent yet</div>}
             {sentInvoices.map((inv, i) => {
-              const tenant = tenants.find(t => t.id === inv.tenant_id);
+              const tenant = tenants.find(t => t.id === inv.tenant_id) || archivedTenants.find(t => t.id === inv.tenant_id);
               const isClient = inv._type === "client";
               const displayName = isClient ? inv.name : tenant?.name;
               const displaySub = isClient ? "Client invoice" : tenant?.address;
