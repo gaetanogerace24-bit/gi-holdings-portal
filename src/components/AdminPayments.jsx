@@ -1406,7 +1406,7 @@ export default function AdminPayments({ tenants = [], invoices: propInvoices = [
       {showSentInvoices && selectedSentInvoice && (() => {
         const inv = selectedSentInvoice;
         const isClient = inv._type === "client";
-        const tenant = !isClient ? tenants.find(t => t.id === inv.tenant_id) : null;
+        const tenant = !isClient ? (tenants.find(t => t.id === inv.tenant_id) || archivedTenants.find(t => t.id === inv.tenant_id)) : null;
 
         // Shared fields
         const displayName = isClient ? inv.name : (tenant?.name || "—");
