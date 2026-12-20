@@ -82,8 +82,14 @@ function fmtDate(dateStr) {
   return dateStr;
 }
 
+function refundDateStr(inv) {
+  const m = (inv?.notes || "").match(/on ([A-Z][a-z]{2} \d{1,2}, \d{4})/);
+  return m ? m[1] : "";
+}
+
 function getStatus(inv) {
   if (!inv) return "upcoming";
+  if (inv.payment_status === "refunded") return "refunded";
   if (inv.paid) return "completed";
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -143,6 +149,7 @@ function Badge({ status }) {
     current:    { color: "#16a34a", icon: "✓",  label: "Current"  },
     archived:   { color: "#000",    icon: "📦", label: "Archived"  },
     processing: { color: "#2563eb", icon: "↻",  label: "Processing" },
+    refunded:   { color: "#2563eb", icon: "",   label: "Refunded" },
     pending:    { color: "#d97706", icon: "⏳", label: "Pending" },
   }[status] || { color: "#2563eb", icon: "📅", label: "Upcoming" };
   return (
@@ -204,6 +211,10 @@ function PaymentTimeline({ inv, tenant }) {
       events.push({ date: dayBefore, label: "Payment scheduled", color: "#2563eb", expand: true });
       events.push({ date: dayBefore, label: "Payment processing initiated", color: "#2563eb" });
       events.push({ date: pd, label: "Payment complete", color: "#2563eb", expand: true, bold: true });
+    }
+    if (inv.payment_status === "refunded") {
+      const rd = refundDateStr(inv);
+      events.push({ date: rd ? new Date(rd) : null, label: "Refunded", color: "#2563eb", expand: true, bold: true });
     }
   } else if (inv.payment_status === "processing") {
     const addDays = (date, n) => { const d = new Date(date); d.setUTCDate(d.getUTCDate() + n); return d; };
@@ -467,6 +478,7 @@ function InvoiceListSheet({ tenant, invoices, customInvoices = [], onClose, onSe
                 <div style={{ fontSize: 14, fontWeight: 600 }}>{fmt(liveTotal)}</div>
                 <div style={{ fontSize: 12, marginTop: 3 }}>
                   {isDeleted ? <span style={{ color: "#000" }}>🗑 Deleted</span>
+                    : status === "refunded" ? <span style={{ color: "#2563eb", fontWeight: 600 }}>Refunded {refundDateStr(inv)}</span>
                     : status === "completed" ? <span style={{ color: "#16a34a" }}>✓ Completed {inv.paid_date ? fmtDate(inv.paid_date) : ""}</span>
                     : status === "processing" ? <span style={{ color: "#2563eb", fontWeight: 600 }}>↻ Processing</span>
                     : status === "overdue" ? <span style={{ color: "#dc2626", fontWeight: 600 }}>⏱ Overdue</span>
@@ -501,7 +513,8 @@ function InvoiceListSheet({ tenant, invoices, customInvoices = [], onClose, onSe
               <div style={{ textAlign: "right" }}>
                 <div style={{ fontSize: 14, fontWeight: 600 }}>{fmt(liveTotal)}</div>
                 <div style={{ fontSize: 12, marginTop: 3 }}>
-                  {inv.paid ? <span style={{ color: "#16a34a" }}>✓ Completed {inv.paid_date ? fmtDate(inv.paid_date) : ""}</span>
+                  {inv.payment_status === "refunded" ? <span style={{ color: "#2563eb", fontWeight: 600 }}>Refunded {refundDateStr(inv)}</span>
+                    : inv.paid ? <span style={{ color: "#16a34a" }}>✓ Completed {inv.paid_date ? fmtDate(inv.paid_date) : ""}</span>
                     : isProcessing ? <span style={{ color: "#2563eb", fontWeight: 600 }}>↻ Processing</span>
                     : <span style={{ color: "#dc2626", fontWeight: 600 }}>⏱ Overdue</span>}
                 </div>
@@ -575,7 +588,8 @@ function FilteredInvoiceSheet({ title, invoices, tenants, onClose, onSelect, def
               <div style={{ textAlign: "right" }}>
                 <div style={{ fontSize: 14, fontWeight: 700, color: status === "overdue" ? "#dc2626" : status === "completed" ? "#16a34a" : "#1f2937" }}>{fmt(liveTotal)}</div>
                 <div style={{ fontSize: 12, marginTop: 3 }}>
-                  {status === "completed" ? <span style={{ color: "#16a34a" }}>✓ Completed</span>
+                  {status === "refunded" ? <span style={{ color: "#2563eb", fontWeight: 600 }}>Refunded</span>
+                    : status === "completed" ? <span style={{ color: "#16a34a" }}>✓ Completed</span>
                     : status === "processing" ? <span style={{ color: "#2563eb", fontWeight: 600 }}>↻ Processing</span>
                     : status === "overdue" ? <span style={{ color: "#dc2626", fontWeight: 600 }}>⏱ Overdue</span>
                     : <span style={{ color: "#2563eb" }}>📅 Upcoming</span>}
