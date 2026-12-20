@@ -19,6 +19,16 @@ function capToStopDate(today, stopStr) {
   return isNaN(stop.getTime()) || stop > today ? today : stop;
 }
 
+// Earliest of the invoice's own stop date and the tenant's archive date (archived tenants stop accruing fees).
+function feeStopFor(inv, tenant) {
+  const a = inv?.fee_stop_date ? String(inv.fee_stop_date).split("T")[0] : null;
+  const b = tenant?.archived && tenant?.archived_at
+    ? new Date(tenant.archived_at).toLocaleDateString("en-CA", { timeZone: "America/New_York" })
+    : null;
+  if (a && b) return a < b ? a : b;
+  return a || b || null;
+}
+
 // Count calendar days between two UTC midnight dates
 function daysBetween(a, b) {
   return Math.round((b.getTime() - a.getTime()) / 86400000);
@@ -65,7 +75,7 @@ function calcLiveTotal(inv, tenant = null) {
   if (inv.is_custom) return Number(inv.rent || 0);
   if (inv.fee_waived) return Number(inv.rent || 0);
   if (!inv.due_date) return Number(inv.total || inv.rent || 0);
-  const rules = { ...getTenantLateFeeRules(tenant), stop_date: inv.fee_stop_date };
+  const rules = { ...getTenantLateFeeRules(tenant), stop_date: feeStopFor(inv, tenant) };
   const lateFee = calcLateFee(inv.due_date, rules);
   if (lateFee === 0) return Number(inv.rent || 0);
   return Number(inv.rent || 0) + lateFee;
@@ -205,7 +215,7 @@ function PaymentTimeline({ inv, tenant }) {
   const dailyFee = isCustomInv ? Number(inv.daily_late_fee || 0) : ((tenant?.daily_late_fee ?? inv.daily_late_fee) != null ? Number(tenant?.daily_late_fee ?? inv.daily_late_fee) : 10);
   const feeStart = new Date(Date.UTC(due.getUTCFullYear(), due.getUTCMonth(), feeStartDay));
   const overdueDay = new Date(Date.UTC(due.getUTCFullYear(), due.getUTCMonth(), due.getUTCDate() + 1));
-  const today = capToStopDate(todayEST(), inv.fee_stop_date);
+  const today = capToStopDate(todayEST(), feeStopFor(inv, tenant));
   if (inv.paid) {
     if (Number(inv.late_fee) > 0) {
       events.push({ date: overdueDay, label: "Payment overdue", color: "#dc2626", expand: true });
@@ -295,7 +305,7 @@ function PaymentTimeline({ inv, tenant }) {
 function InvoiceBreakdown({ inv, tenant }) {
   const isCustom = !!inv?.is_custom;
   const rent = isCustom ? Number(inv?.amount || 0) : Number(inv?.rent || 0);
-  const rules = { ...getTenantLateFeeRules(tenant), stop_date: inv?.fee_stop_date };
+  const rules = { ...getTenantLateFeeRules(tenant), stop_date: feeStopFor(inv, tenant) };
   const startDay = isCustom ? Number(inv?.late_fee_start_day || 0) : (rules.late_fee_start_day || 5);
   const initialFee = isCustom ? Number(inv?.initial_late_fee || 0) : Number(rules.initial_late_fee ?? 35);
   const dailyFee = isCustom ? Number(inv?.daily_late_fee || 0) : Number(rules.daily_late_fee ?? 10);
@@ -347,7 +357,7 @@ function InvoiceDetailSheet({ inv, tenant, onClose, onMarkPaid, onMarkUnpaid, on
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmUnpaid, setConfirmUnpaid] = useState(false);
   const status = inv?.payment_status === "processing" ? "processing" : getStatus(inv);
-  const rules = { ...getTenantLateFeeRules(tenant), stop_date: inv?.fee_stop_date };
+  const rules = { ...getTenantLateFeeRules(tenant), stop_date: feeStopFor(inv, tenant) };
   const calcCustomInvLateFee = (i) => {
     if (!i?.late_fee_enabled) return 0;
     const startDay = Number(i.late_fee_start_day);
@@ -1078,7 +1088,7 @@ export default function AdminPayments({ tenants = [], invoices: propInvoices = [
   const handleMarkPaid = async (inv) => {
     const paidDate = now.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
     const tenant = tenants.find(t => t.id === inv.tenant_id);
-    const rules = { ...getTenantLateFeeRules(tenant), stop_date: inv.fee_stop_date };
+    const rules = { ...getTenantLateFeeRules(tenant), stop_date: feeStopFor(inv, tenant) };
     const liveFee = inv.is_custom ? 0 : calcLateFee(inv.due_date, rules);
     const liveTotal = Number(inv.rent) + liveFee;
     await supabase.from("invoices").update({ paid: true, paid_date: paidDate, late_fee: liveFee, total: liveTotal, updated_at: now.toISOString() }).eq("id", inv.id);
