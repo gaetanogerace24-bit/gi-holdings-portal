@@ -743,7 +743,7 @@ function ArchivedTenantCard({ tenant, invoices, onSelect, onDelete }) {
   const [expanded, setExpanded] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const sorted = [...invoices].sort((a, b) => new Date(b.due_date) - new Date(a.due_date));
-  const totalPaid = invoices.filter(i => i.paid).reduce((s, i) => s + Number(i.total || i.rent || 0), 0);
+  const totalPaid = invoices.filter(i => i.paid && i.payment_status !== "refunded").reduce((s, i) => s + Number(i.total || i.rent || 0), 0);
   const archivedAt = tenant.archived_at ? fmtDate(tenant.archived_at) : "—";
   const isSection8 = tenant.section8 || tenant.section_8;
   const s8Amount = Number(tenant.section8_amount || tenant.section8Amount || 0);
@@ -859,7 +859,7 @@ function ArchivedTenantCard({ tenant, invoices, onSelect, onDelete }) {
                     </div>
                     <div style={{ textAlign: "right" }}>
                       <div style={{ fontSize: 13, fontWeight: 600 }}>{fmt(liveTotal)}</div>
-                      <div style={{ fontSize: 11, marginTop: 2 }}>{status === "completed" ? <span style={{ color: "#16a34a" }}>✓ Paid</span> : <span style={{ color: "#dc2626" }}>Unpaid</span>}</div>
+                      <div style={{ fontSize: 11, marginTop: 2 }}>{status === "refunded" ? <span style={{ color: "#2563eb", fontWeight: 600 }}>Refunded {refundDateStr(inv)}</span> : status === "completed" ? <span style={{ color: "#16a34a" }}>✓ Paid</span> : <span style={{ color: "#dc2626" }}>Unpaid</span>}</div>
                     </div>
                   </div>
                 );
@@ -1254,7 +1254,7 @@ export default function AdminPayments({ tenants = [], invoices: propInvoices = [
             </div>
           ) : (
             archivedTenants.map(tenant => (
-              <ArchivedTenantCard key={tenant.id} tenant={tenant} invoices={allActive.filter(i => i.tenant_id === tenant.id)} onSelect={(inv, t) => { setSelectedInvoice(inv); setSelectedTenant(t); setSheet("invoice"); }} onDelete={handleDeleteArchived} />
+              <ArchivedTenantCard key={tenant.id} tenant={tenant} invoices={[...allActive.filter(i => i.tenant_id === tenant.id), ...allCustomInvoices.filter(i => i.tenant_id === tenant.id).map(i => ({ ...i, rent: i.amount, is_custom: true, month: i.title }))]} onSelect={(inv, t) => { setSelectedInvoice(inv); setSelectedTenant(t); setSheet("invoice"); }} onDelete={handleDeleteArchived} />
             ))
           )}
         </div>
